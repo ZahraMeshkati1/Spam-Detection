@@ -1,0 +1,23 @@
+[project]
+name = "spamdetect"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "tensorflow",
+    "scikit-learn",
+    "numpy",
+    "pandas",
+    "scipy",
+    "fastapi",
+    "uvicorn[standard]",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx", "ruff"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
