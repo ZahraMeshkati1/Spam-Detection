@@ -25,7 +25,7 @@ def load_original(folder):
     """Read the original 100 emails: emails.txt and labels.txt (1 = spam)."""
     folder = Path(folder)
     texts = (folder / "emails.txt").read_text(encoding="utf-8").splitlines()
-    labels = np.loadtxt(folder / "labels.txt", dtype=int)
+    labels = np.loadtxt(folder / "labels.txt", dtype=int, ndmin=1)
     if len(texts) != len(labels):
         raise ValueError("emails.txt and labels.txt have different lengths")
     return texts, labels
