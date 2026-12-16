@@ -148,4 +148,4 @@ Dataset: [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/)
 `data/sms/` for the authors' details.
 
 The original BSc experiments are in `experiments/original/` and tagged
-`v0.1-experiments`.
+`v1-experiments`.
