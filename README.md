@@ -1,5 +1,6 @@
 # Spam Detection API
 ![CI](https://github.com/ZahraMeshkati1/Spam-Detection/actions/workflows/ci.yml/badge.svg)
+
 A spam classifier for short text messages, served as a small web API.
 TF-IDF features feed a neural network (TensorFlow/Keras), and FastAPI exposes
 the trained model over HTTP. The project started as a BSc experiment (one script
@@ -137,7 +138,6 @@ Not yet implemented:
 - evaluation on an email corpus (Enron-Spam or the SpamAssassin Public
   Corpus): first a cross-domain test (train on SMS, test on email), then a model
   trained on email data
-- continuous integration (tests and linting on every push)
 - Docker image
 - an n8n workflow that routes incoming messages through `/predict`
 
