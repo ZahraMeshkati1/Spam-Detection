@@ -56,6 +56,23 @@ Response (the probability varies with the trained model):
 Invalid input (empty text, missing field, more than 5,000 characters) returns
 `422`. If no trained model is found, the API returns `503`.
 
+
+### Run with Docker
+
+Requires Docker Desktop (or Docker Engine with the Compose plugin). The image
+contains the code, the dependencies and the saved model, so nothing else needs
+to be installed.
+
+```
+docker compose up --build -d
+docker compose ps
+```
+
+The API is then at http://127.0.0.1:8000 with the same endpoints as above
+(`/docs`, `/health`, `/predict`). `docker compose ps` shows `healthy` once the
+service is ready; Docker checks `/health` every 30 seconds. Stop everything with
+`docker compose down`.
+
 ### Train a model
 
 ```powershell
@@ -93,6 +110,8 @@ tests/             pytest suite for data loading, the model and the API
 data/sms/          SMS Spam Collection (see Data and credits)
 models/spam/       saved model used by the API
 experiments/       the original BSc script and its 100-email dataset (unchanged)
+Dockerfile         image with the API and the saved model
+docker-compose.yml runs the container with one command
 ```
 
 ## Results (first look)
@@ -128,6 +147,8 @@ be added here and will replace this table.
   not be assumed to carry over, since emails are longer and structured differently.
 - **Saved model.** `models/spam` was saved with the package versions in
   `pyproject.toml`. If it fails to load with other versions, retrain it with `fit`.
+- **Image size.** The image is large because TensorFlow is a dependency.
+
 
 ## Planned
 
@@ -138,8 +159,6 @@ Not yet implemented:
 - evaluation on an email corpus (Enron-Spam or the SpamAssassin Public
   Corpus): first a cross-domain test (train on SMS, test on email), then a model
   trained on email data
-- Docker image
-- an n8n workflow that routes incoming messages through `/predict`
 
 ## Data and credits
 
