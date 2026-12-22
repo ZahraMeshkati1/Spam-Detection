@@ -27,3 +27,24 @@ jobs:
 
       - name: Run tests (pytest)
         run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and start with Compose
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Smoke test /predict
+        run: |
+          curl --fail-with-body -s -X POST http://127.0.0.1:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"text": "WINNER!! You have won a prize, call now to claim"}' \
+            | tee response.json
+          jq -e '.is_spam == true' response.json
+
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs
+
