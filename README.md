@@ -1,4 +1,5 @@
 # Spam Detection API
+
 ![CI](https://github.com/ZahraMeshkati1/Spam-Detection/actions/workflows/ci.yml/badge.svg)
 
 A spam classifier for short text messages, served as a small web API.
@@ -55,7 +56,6 @@ Response (the probability varies with the trained model):
 
 Invalid input (empty text, missing field, more than 5,000 characters) returns
 `422`. If no trained model is found, the API returns `503`.
-
 
 ### Run with Docker
 
@@ -129,7 +129,7 @@ informative column.
 | 3 hidden layers, tanh | 0.982    | 0.931 |
 
 Numbers can differ slightly across machines and
-TensorFlow versions. 
+TensorFlow versions.
 !The validation is being extended with cross-validation (mean and standard
 deviation across folds), confidence intervals for F1, and McNemar's test between
 the designs, with duplicate messages removed before splitting. The results will
@@ -148,7 +148,6 @@ be added here and will replace this table.
 - **Saved model.** `models/spam` was saved with the package versions in
   `pyproject.toml`. If it fails to load with other versions, retrain it with `fit`.
 - **Image size.** The image is large because TensorFlow is a dependency.
-
 
 ## Planned
 
