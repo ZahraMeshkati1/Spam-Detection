@@ -142,7 +142,7 @@ data/sms/          SMS Spam Collection (see Data and credits)
 models/spam/       saved model used by the API
 experiments/       the original BSc script and its 100-email dataset (unchanged)
 Dockerfile         image with the API and the saved model
-docker-compose.yml runs the container with one command
+docker-compose.yml runs the API and n8n with one command
 n8n/               n8n workflow that scores messages and builds a report.
 ```
 
@@ -160,9 +160,9 @@ informative column.
 | 2 hidden layers, tanh | 0.986    | 0.945 |
 | 3 hidden layers, tanh | 0.982    | 0.931 |
 
-Numbers can differ slightly across machines and
-TensorFlow versions.
-!The validation is being extended with cross-validation (mean and standard
+Numbers can differ slightly across machines and TensorFlow versions.
+
+The validation is being extended with cross-validation (mean and standard
 deviation across folds), confidence intervals for F1, and McNemar's test between
 the designs, with duplicate messages removed before splitting. The results will
 be added here and will replace this table.
