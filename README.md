@@ -73,6 +73,37 @@ The API is then at http://127.0.0.1:8000 with the same endpoints as above
 service is ready; Docker checks `/health` every 30 seconds. Stop everything with
 `docker compose down`.
 
+### Automate reports with n8n
+
+`docker compose up -d` also starts [n8n](https://n8n.io) (pinned to version
+3.7.5) at http://127.0.0.1:5678. The workflow in `n8n/spam-report.json` takes a
+list of messages, scores each one through `/predict` and returns a report.
+
+First-time setup:
+
+1. Open http://127.0.0.1:5678 and create the owner account.
+2. Create a workflow, open its `...` menu, choose "Import from file" and select
+   `n8n/spam-report.json`.
+3. Publish the workflow.
+
+Then call the webhook:
+
+```
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5678/webhook/spam-report -ContentType "application/json" -Body '{"messages": ["WINNER!! You have won a prize, call now to claim", "see you at lunch?"]}' | ConvertTo-Json -Depth 5
+```
+
+The report contains:
+
+- `total`, `failed`: messages received, and messages that could not be scored
+- `spam_count`, `ham_count`, `spam_rate`: counts and share of scored messages
+  marked as spam
+- `flagged`: messages marked as spam, most confident first
+- `borderline`: scored messages with a spam probability between 0.2 and 0.8,
+  whether or not they were marked as spam
+- `errors`: messages the API rejected (for example empty text), with the reason
+
+Inside the Compose network n8n calls the API at `http://api:8000/predict`.
+
 ### Train a model
 
 ```powershell
@@ -112,6 +143,7 @@ models/spam/       saved model used by the API
 experiments/       the original BSc script and its 100-email dataset (unchanged)
 Dockerfile         image with the API and the saved model
 docker-compose.yml runs the container with one command
+n8n/               n8n workflow that scores messages and builds a report.
 ```
 
 ## Results (first look)
@@ -148,6 +180,8 @@ be added here and will replace this table.
 - **Saved model.** `models/spam` was saved with the package versions in
   `pyproject.toml`. If it fails to load with other versions, retrain it with `fit`.
 - **Image size.** The image is large because TensorFlow is a dependency.
+- **Webhook without authentication.** The n8n webhook has no login. Compose publishes n8n on 127.0.0.1 only; add authentication before exposing it.
+- **Borderline range.** The 0.2 to 0.8 band is a provisional default and has not been validated against the test set yet.
 
 ## Planned
 

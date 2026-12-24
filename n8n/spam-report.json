@@ -1,0 +1,134 @@
+{
+  "name": "spam-report",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "spam-report",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [0, 0],
+      "id": "44be86ef-e35e-466a-a707-89114b02e05c",
+      "name": "Webhook",
+      "webhookId": "47b2112f-512b-49bc-a549-f4b2d4ee1acf"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.messages",
+        "options": {
+          "destinationFieldName": "text"
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [224, 0],
+      "id": "c2b13327-83a0-406d-8362-3c81198f9a37",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/predict",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [448, 0],
+      "id": "29bcdc0d-9f39-441f-acdb-9ba1aa611d3e",
+      "name": "HTTP Request",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// The texts we sent, and the API's answers, in the same order\nconst sent = $('Split Out').all();\nconst answers = $input.all();\n\n// Turn n8n's long error object into one readable line\nfunction shortError(e) {\n  if (!e) return 'no score returned';\n  const msg = String(e.message ?? e);\n  const reason = msg.match(/msg\\\\*\"\\s*:\\s*\\\\*\"([^\"\\\\]+)/);\n  const status = e.status ? `HTTP ${e.status}` : 'request failed';\n  return reason ? `${status}: ${reason[1]}` : `${status}: ${msg.slice(0, 120)}`;\n}\n\n// One row per message: its text plus its score (or an error)\nconst rows = answers.map((item, i) => {\n  const text = sent[i].json.text;\n  const r = item.json;\n  if (typeof r.spam_probability !== 'number') {\n    return { text, error: shortError(r.error) };\n  }\n  return {\n    text,\n    spam_probability: Number(r.spam_probability.toFixed(6)),\n    is_spam: r.is_spam,\n  };\n});\n\n\n// A row with an \"error\" field failed; the others were scored\nconst ok = rows.filter(r => !('error' in r));\nconst flagged = ok\n  .filter(r => r.is_spam)\n  .sort((a, b) => b.spam_probability - a.spam_probability);\n\n// Messages where the model is unsure: neither clearly spam nor clearly fine\nconst BORDERLINE_LOW = 0.2;\nconst BORDERLINE_HIGH = 0.8;\nconst borderline = ok\n  .filter(r => r.spam_probability >= BORDERLINE_LOW && r.spam_probability <= BORDERLINE_HIGH)\n  .sort((a, b) => b.spam_probability - a.spam_probability);\n\n// A single item: the report\nreturn [{\n  json: {\n    generated_at: new Date().toISOString(),\n    total: rows.length,\n    failed: rows.length - ok.length,\n    spam_count: flagged.length,\n    ham_count: ok.length - flagged.length,\n    spam_rate: ok.length ? Number((flagged.length / ok.length).toFixed(6)) : null,\n    borderline,\n    flagged,\n    errors: rows.filter(r => 'error' in r),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [672, 0],
+      "id": "3396e849-fa12-40a5-a6ac-ccb5154a27bc",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [896, 0],
+      "id": "0057ef8e-a007-4711-ab3f-c4d75d2a1d6e",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "dc408ad7-b9e8-453c-b2dc-b12431beb78b",
+  "meta": {
+    "instanceId": "6f8d134f44f0941fdecffcc7d01a698491ecbcd4f81f76ca6f2ef06c0513beec"
+  },
+  "nodeGroups": [],
+  "id": "Q23rn3DhYu9PMzN8",
+  "tags": []
+}
