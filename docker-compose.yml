@@ -4,3 +4,21 @@ services: #services: The list of containers to run.
     ports:
       - "127.0.0.1:8000:8000"
     restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.7.5
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Berlin
+      - TZ=Europe/Berlin
+      - N8N_SSRF_ALLOWED_HOSTNAMES=api
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  n8n_data:
